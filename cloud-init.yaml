@@ -1,0 +1,31 @@
+#cloud-config
+# ─── cloud-init bootstrap ─────────────────────────────────────────────────────
+# Runs once on first boot. Identical pattern to the AWS codebase.
+# ${sysinfo_version} is injected by Terraform's templatefile() at plan time.
+# Double-dollar $${...} prevents Terraform from interpolating shell variables.
+
+package_update: true
+package_upgrade: true
+
+packages:
+  - curl
+  - wget
+  - git
+  - htop
+  - unzip
+
+runcmd:
+  # Install sysinfo binary from GitHub Releases
+  - |
+    SYSINFO_VERSION="${sysinfo_version}"
+    curl -fsSL "https://github.com/zemation/sysinfo/releases/download/$${SYSINFO_VERSION}/sysinfo-linux-amd64" \
+      -o /usr/local/bin/sysinfo
+    chmod +x /usr/local/bin/sysinfo
+
+  # Verify install
+  - sysinfo --version || echo "sysinfo install failed"
+
+final_message: |
+  zemation Azure VM bootstrapped successfully.
+  sysinfo version: ${sysinfo_version}
+  Cloud-init completed in $UPTIME seconds.
